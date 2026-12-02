@@ -1,0 +1,9 @@
+{
+  "name": "applocal/gestion-usuarios",
+  "description": "Aplicación local para gestionar usuarios y enviar correos",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "phpmailer/phpmailer": "^6.10"
+  }
+}

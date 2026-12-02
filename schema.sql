@@ -11,9 +11,3 @@ CREATE TABLE IF NOT EXISTS usuarios (
   telefono VARCHAR(20) NOT NULL,
   fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE USER IF NOT EXISTS 'applocal_user'@'localhost'
-  IDENTIFIED BY 'AppLocal2026!';
-
-GRANT ALL PRIVILEGES ON applocal_db.* TO 'applocal_user'@'localhost';
-FLUSH PRIVILEGES;

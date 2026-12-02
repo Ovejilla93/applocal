@@ -186,6 +186,16 @@ unset($_SESSION['flash']);
                         <td class="acciones-cell">
                           <button
                             type="button"
+                            class="btn-small amber darken-2 waves-effect waves-light btn-editar"
+                            data-id="<?= (int)$u['id'] ?>"
+                            data-nombre="<?= htmlspecialchars($u['nombre'], ENT_QUOTES, 'UTF-8') ?>"
+                            data-email="<?= htmlspecialchars($u['email'], ENT_QUOTES, 'UTF-8') ?>"
+                            data-telefono="<?= htmlspecialchars($u['telefono'], ENT_QUOTES, 'UTF-8') ?>"
+                            title="Editar usuario">
+                            <i class="material-icons">edit</i>
+                          </button>
+                          <button
+                            type="button"
                             class="btn-small blue waves-effect waves-light btn-enviar-correo"
                             data-id="<?= (int)$u['id'] ?>"
                             title="Enviar correo">
@@ -211,6 +221,31 @@ unset($_SESSION['flash']);
 
       </div>
     </div>
+
+    <div id="modal-editar-usuario" class="modal">
+      <div class="modal-content">
+        <h4>Editar usuario</h4>
+        <form action="editar.php" method="POST" autocomplete="off">
+          <input id="editar-id" name="id" type="hidden">
+          <div class="input-field">
+            <input id="editar-nombre" name="nombre" type="text" maxlength="100" required>
+            <label for="editar-nombre">Nombre completo</label>
+          </div>
+          <div class="input-field">
+            <input id="editar-email" name="email" type="email" maxlength="100" required>
+            <label for="editar-email">Correo electrónico</label>
+          </div>
+          <div class="input-field">
+            <input id="editar-telefono" name="telefono" type="tel" maxlength="20" required>
+            <label for="editar-telefono">Teléfono</label>
+          </div>
+          <button type="submit" class="btn teal waves-effect waves-light">
+            <i class="material-icons left">save</i>Guardar cambios
+          </button>
+          <button type="button" class="modal-close btn-flat">Cancelar</button>
+        </form>
+      </div>
+    </div>
   </main>
 
   <!-- Materialize JS CDN -->
@@ -218,6 +253,7 @@ unset($_SESSION['flash']);
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       M.Sidenav.init(document.querySelectorAll('.sidenav'));
+      const modal = M.Modal.init(document.querySelector('#modal-editar-usuario'));
 
       <?php if ($flash): ?>
       M.toast({
@@ -227,12 +263,28 @@ unset($_SESSION['flash']);
       <?php endif; ?>
 
       const tbody = document.querySelector('#tabla-usuarios tbody');
+      const escapeHtml = (value) => {
+        const element = document.createElement('span');
+        element.textContent = String(value);
+        return element.innerHTML;
+      };
 
       const verificarTablaVacia = () => {
         if (tbody.querySelectorAll('tr').length === 0) {
           tbody.innerHTML = '<tr id="fila-vacia"><td colspan="4" class="center-align grey-text">No hay usuarios registrados aún.</td></tr>';
         }
       };
+
+      document.querySelectorAll('.btn-editar').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelector('#editar-id').value = btn.dataset.id;
+          document.querySelector('#editar-nombre').value = btn.dataset.nombre;
+          document.querySelector('#editar-email').value = btn.dataset.email;
+          document.querySelector('#editar-telefono').value = btn.dataset.telefono;
+          M.updateTextFields();
+          modal.open();
+        });
+      });
 
       // Enviar correo
       document.querySelectorAll('.btn-enviar-correo').forEach((btn) => {
@@ -252,7 +304,7 @@ unset($_SESSION['flash']);
             const data = await res.json();
 
             M.toast({
-              html: data.message || 'Operación completada.',
+              html: escapeHtml(data.message || 'Operación completada.'),
               classes: data.success ? 'green darken-1' : 'red darken-1'
             });
           } catch (err) {
@@ -289,10 +341,10 @@ unset($_SESSION['flash']);
               const row = document.getElementById(`usuario-${id}`);
               if (row) row.remove();
               verificarTablaVacia();
-              M.toast({ html: data.message, classes: 'green darken-1' });
+              M.toast({ html: escapeHtml(data.message), classes: 'green darken-1' });
             } else {
               btn.disabled = false;
-              M.toast({ html: data.message || 'No se pudo eliminar.', classes: 'red darken-1' });
+              M.toast({ html: escapeHtml(data.message || 'No se pudo eliminar.'), classes: 'red darken-1' });
             }
           } catch (err) {
             btn.disabled = false;

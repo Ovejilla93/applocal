@@ -2,6 +2,12 @@
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
 
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Método no permitido.']);
+    exit;
+}
+
 $autoloadPath = __DIR__ . '/vendor/autoload.php';
 if (!file_exists($autoloadPath)) {
     http_response_code(500);
@@ -16,12 +22,6 @@ require_once __DIR__ . '/conexion.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Método no permitido.']);
-    exit;
-}
 
 $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
@@ -41,28 +41,48 @@ if (!$usuario) {
     exit;
 }
 
-// --- CONFIGURACIÓN SMTP GMAIL ---
-$smtpUser     = 'vcangel64@gmail.com';
-$smtpPassword = 'ggbv jjot tazz oaeg'; // Contraseña de aplicación de Google (16 caracteres)
-$adminEmail   = 'angelvazquezcarrasco93@gmail.com'; // Opcional: coloca aquí un correo administrador para enviar copia
-// --------------------------------
+$smtpHost = getenv('SMTP_HOST') ?: '';
+$smtpUser = getenv('SMTP_USER') ?: '';
+$smtpPassword = getenv('SMTP_PASSWORD') ?: '';
+$smtpPort = filter_var(getenv('SMTP_PORT') ?: '587', FILTER_VALIDATE_INT);
+$smtpEncryption = strtolower(getenv('SMTP_ENCRYPTION') ?: 'tls');
+$fromEmail = getenv('SMTP_FROM') ?: $smtpUser;
+$fromName = getenv('SMTP_FROM_NAME') ?: 'AppLocal';
+$adminEmail = getenv('SMTP_ADMIN_EMAIL') ?: '';
+
+if (
+    $smtpHost === '' || $smtpUser === '' || $smtpPassword === '' ||
+    !$smtpPort || $smtpPort < 1 || $smtpPort > 65535 ||
+    !in_array($smtpEncryption, ['tls', 'ssl'], true) ||
+    !filter_var($fromEmail, FILTER_VALIDATE_EMAIL) ||
+    ($adminEmail !== '' && !filter_var($adminEmail, FILTER_VALIDATE_EMAIL))
+) {
+    http_response_code(503);
+    echo json_encode([
+        'success' => false,
+        'message' => 'El correo no está configurado. Define SMTP_HOST, SMTP_USER, SMTP_PASSWORD y SMTP_FROM en el entorno.'
+    ]);
+    exit;
+}
 
 $mail = new PHPMailer(true);
 
 try {
     $mail->isSMTP();
-    $mail->Host       = 'smtp.gmail.com';
+    $mail->Host       = $smtpHost;
     $mail->SMTPAuth   = true;
     $mail->Username   = $smtpUser;
     $mail->Password   = $smtpPassword;
-    $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-    $mail->Port       = 587;
+    $mail->SMTPSecure = $smtpEncryption === 'ssl'
+        ? PHPMailer::ENCRYPTION_SMTPS
+        : PHPMailer::ENCRYPTION_STARTTLS;
+    $mail->Port       = $smtpPort;
     $mail->CharSet    = 'UTF-8';
 
-    $mail->setFrom($smtpUser, 'AppLocal');
+    $mail->setFrom($fromEmail, $fromName);
     $mail->addAddress($usuario['email'], $usuario['nombre']);
 
-    if ($adminEmail !== '' && filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
+    if ($adminEmail !== '') {
         $mail->addCC($adminEmail);
     }
 
