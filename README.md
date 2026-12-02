@@ -2,6 +2,8 @@
 
 Aplicación PHP para registrar, editar y eliminar usuarios, y enviarles un correo de confirmación.
 
+> **GitHub Pages:** [abre la vista previa](https://ovejilla93.github.io/applocal/). GitHub Pages no ejecuta PHP: la vista previa guarda los datos solo en el navegador y abre el cliente de correo. Para usar MySQL y enviar correos SMTP hace falta desplegar la aplicación PHP en un hosting compatible.
+
 ## Requisitos
 
 - PHP 8.1 o superior con las extensiones `pdo_mysql` y `mbstring`.
