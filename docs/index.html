@@ -1,417 +1,398 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f7fb">
-  <meta name="description" content="AppLocal, una demo visual para gestionar contactos.">
-  <title>AppLocal | Gestión de usuarios</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00695c">
+  <title>AppLocal - Gestión de Usuarios</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
   <style>
-    :root {
-      color-scheme: light;
-      --ink: #17233b;
-      --muted: #748099;
-      --line: #e8edf4;
-      --teal: #087f75;
-      --teal-dark: #09645f;
-      --mint: #e5f5f1;
-      --surface: #fff;
-      --canvas: #f5f7fb;
-      --shadow: 0 16px 42px rgba(27, 45, 76, .07);
-    }
-
-    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0;
-      background: var(--canvas);
-      color: var(--ink);
-      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    button, input { font: inherit; }
-    button { cursor: pointer; }
-    .shell { display: grid; min-height: 100vh; grid-template-columns: 248px minmax(0, 1fr); }
-    .sidebar {
       display: flex;
+      min-height: 100vh;
       flex-direction: column;
-      padding: 28px 18px 22px;
-      background: #102a3a;
-      color: #d7e5e9;
+      background: #f5f5f5;
     }
-    .brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 38px; color: white; font-size: 19px; font-weight: 750; letter-spacing: -.4px; }
-    .brand-mark {
-      display: grid;
-      width: 38px;
-      height: 38px;
-      place-items: center;
-      border-radius: 12px;
-      background: #22a891;
-      color: white;
-      font-size: 21px;
+    main { flex: 1 0 auto; }
+    nav { background-color: #00695c; }
+    .hero-section {
+      margin-bottom: 30px;
+      padding: 64px 20px;
+      background: linear-gradient(135deg, #00796b 0%, #009688 100%);
+      color: #fff;
+      text-align: center;
     }
-    .nav-label { padding: 0 12px 10px; color: #819ba5; font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; }
-    .nav-link {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 3px 0;
-      padding: 11px 12px;
-      border-radius: 9px;
-      color: #c4d5da;
-      text-decoration: none;
+    .hero-section h1 {
+      margin: 0 0 16px;
+      font-size: 2.8rem;
+      font-weight: 500;
     }
-    .nav-link.active { background: rgba(57, 189, 161, .16); color: #8ce2cc; font-weight: 650; }
-    .nav-icon { width: 20px; text-align: center; font-size: 17px; }
-    .sidebar-note {
-      margin-top: auto;
-      padding: 16px;
-      border: 1px solid rgba(220, 244, 241, .14);
-      border-radius: 12px;
-      color: #b7cbd0;
-      font-size: 12px;
+    .hero-section p {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      font-size: 1.2rem;
+      font-weight: 300;
+      opacity: .95;
     }
-    .sidebar-note strong { display: block; margin-bottom: 5px; color: white; font-size: 13px; }
-    .main { min-width: 0; padding: 28px clamp(18px, 4vw, 56px) 48px; }
-    .topbar { display: flex; justify-content: flex-end; align-items: center; min-height: 38px; margin-bottom: 36px; }
-    .demo-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 11px;
-      border: 1px solid #f1d8a5;
-      border-radius: 999px;
-      background: #fff9e9;
-      color: #87601a;
-      font-size: 11px;
-      font-weight: 750;
-      letter-spacing: .3px;
+    .preview-label {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 5px 12px;
+      border: 1px solid rgba(255,255,255,.55);
+      border-radius: 20px;
+      font-size: .78rem;
+      letter-spacing: .04em;
       text-transform: uppercase;
     }
-    .demo-badge::before { width: 7px; height: 7px; border-radius: 50%; background: #e7a52f; content: ""; }
-    .welcome { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 28px; }
-    .eyebrow { margin: 0 0 8px; color: var(--teal); font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
-    h1 { margin: 0; font-size: clamp(27px, 3vw, 36px); letter-spacing: -1.1px; line-height: 1.15; }
-    .subtitle { margin: 9px 0 0; color: var(--muted); }
-    .button {
-      display: inline-flex;
+    .card-title-custom {
+      display: flex;
       align-items: center;
-      justify-content: center;
       gap: 8px;
-      min-height: 43px;
-      padding: 0 16px;
-      border: 0;
-      border-radius: 9px;
-      background: var(--teal);
-      color: white;
-      font-weight: 700;
-      text-decoration: none;
-      box-shadow: 0 5px 13px rgba(8, 127, 117, .16);
-      transition: background .15s, transform .15s;
+      margin-bottom: 20px;
+      color: #00796b;
+      font-size: 1.5rem;
+      font-weight: 500;
     }
-    .button:hover { transform: translateY(-1px); background: var(--teal-dark); }
-    .button.secondary { min-height: 35px; padding: 0 11px; border: 1px solid var(--line); background: white; color: #46536b; box-shadow: none; font-size: 12px; }
-    .button.secondary:hover { background: #f5f8fa; }
-    .button.danger { color: #b64d4d; }
-    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin-bottom: 24px; }
-    .metric { padding: 18px 20px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: 0 6px 20px rgba(27, 45, 76, .025); }
-    .metric-label { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; }
-    .metric-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; background: var(--mint); color: var(--teal); font-size: 16px; }
-    .metric-value { display: block; margin-top: 9px; font-size: 25px; font-weight: 760; letter-spacing: -.6px; }
-    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 20px 22px; border-bottom: 1px solid var(--line); }
-    .panel-head h2 { margin: 0; font-size: 16px; letter-spacing: -.2px; }
-    .panel-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
-    .search { position: relative; width: min(250px, 38vw); }
-    .search span { position: absolute; top: 9px; left: 12px; color: #8c97a9; }
-    .search input { width: 100%; height: 38px; padding: 0 12px 0 35px; border: 1px solid var(--line); border-radius: 8px; outline: none; color: var(--ink); background: #fbfcfe; }
-    .search input:focus, .field input:focus { border-color: #58b6a8; box-shadow: 0 0 0 3px rgba(37, 166, 145, .12); }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; text-align: left; }
-    th { padding: 12px 20px; background: #fbfcfe; color: #8792a5; font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
-    td { padding: 14px 20px; border-top: 1px solid #eef1f6; color: #4a5870; font-size: 13px; }
-    tbody tr:hover { background: #fbfdfd; }
-    .person { display: flex; align-items: center; gap: 11px; min-width: 150px; color: var(--ink); font-weight: 650; }
-    .avatar { display: grid; width: 35px; height: 35px; flex: 0 0 35px; place-items: center; border-radius: 50%; background: #e5f5f1; color: #087f75; font-size: 12px; font-weight: 800; }
-    .actions { display: flex; justify-content: flex-end; gap: 7px; white-space: nowrap; }
-    .action { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: white; color: #66748c; }
-    .action:hover { border-color: #b4dfd7; color: var(--teal); }
-    .action.delete:hover { border-color: #f1cccc; color: #c35656; }
-    .empty { padding: 44px 20px; color: var(--muted); text-align: center; }
-    .empty span { display: block; margin-bottom: 8px; font-size: 30px; }
-    .page-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; color: #8993a5; font-size: 11px; }
-    .demo-callout { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; padding: 14px 16px; border: 1px solid #cfe9e3; border-radius: 10px; background: #f0faf7; color: #426d69; font-size: 12px; }
-    .demo-callout strong { color: #215e59; }
-    dialog { width: min(440px, calc(100% - 28px)); padding: 0; border: 0; border-radius: 14px; box-shadow: 0 24px 80px rgba(13, 30, 48, .3); }
-    dialog::backdrop { background: rgba(13, 30, 48, .42); backdrop-filter: blur(2px); }
-    .dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 20px 22px 12px; }
-    .dialog-head h2 { margin: 0; font-size: 19px; }
-    .close { border: 0; background: transparent; color: var(--muted); font-size: 22px; }
-    .form { padding: 8px 22px 22px; }
-    .field { margin: 12px 0; }
-    .field label { display: block; margin-bottom: 6px; color: #55627a; font-size: 12px; font-weight: 700; }
-    .field input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid #dfe5ee; border-radius: 8px; outline: none; }
-    .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
-    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 3; max-width: min(380px, calc(100% - 40px)); padding: 12px 16px; border-radius: 9px; background: #173a45; color: white; box-shadow: var(--shadow); opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s; }
-    .toast.show { opacity: 1; transform: translateY(0); }
-    @media (max-width: 850px) {
-      .shell { grid-template-columns: 76px minmax(0, 1fr); }
-      .sidebar { align-items: center; padding: 22px 10px; }
-      .brand { padding: 0 0 30px; }
-      .brand-name, .nav-label, .nav-text, .sidebar-note { display: none; }
-      .nav-link { justify-content: center; width: 48px; padding: 12px 0; }
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    @media (max-width: 620px) {
-      .shell { display: block; }
-      .sidebar { display: none; }
-      .main { padding: 20px 14px 32px; }
-      .topbar { justify-content: flex-start; margin-bottom: 24px; }
-      .welcome { align-items: flex-start; flex-direction: column; }
-      .welcome .button { width: 100%; }
-      .metrics { grid-template-columns: 1fr; gap: 9px; }
-      .metric { display: flex; justify-content: space-between; align-items: center; padding: 13px 15px; }
-      .metric-value { margin: 0; }
-      .panel-head { align-items: flex-start; flex-direction: column; padding: 17px; }
-      .search { width: 100%; }
-      th, td { padding: 12px 13px; }
-      .page-foot { flex-direction: column; }
+    .card-title-row .card-title-custom { margin-bottom: 20px; }
+    .search-field {
+      width: 190px;
+      height: 34px !important;
+      margin: 0 0 16px !important;
+      padding: 0 10px !important;
+      border: 1px solid #ddd !important;
+      border-radius: 5px !important;
+      box-sizing: border-box !important;
+      background: #fff !important;
+    }
+    .acciones-cell { white-space: nowrap; }
+    .acciones-cell .btn-small { margin-right: 4px; padding: 0 10px; }
+    .demo-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 0 0 28px;
+      padding: 14px 16px;
+      border-left: 4px solid #009688;
+      border-radius: 4px;
+      background: #e0f2f1;
+      color: #365d5a;
+      font-size: .92rem;
+    }
+    .demo-note .material-icons { color: #00796b; }
+    .demo-note a { color: #00695c; font-weight: 600; text-decoration: underline; }
+    .empty-row td { padding: 22px 10px; }
+    footer.page-footer { padding-top: 16px; background: #00695c; }
+    .modal { max-height: 90%; }
+    @media only screen and (max-width: 600px) {
+      .hero-section { padding: 48px 18px; }
+      .hero-section h1 { font-size: 2.15rem; }
+      .hero-section p { font-size: 1.05rem; }
+      .card-title-row { align-items: flex-start; flex-direction: column; gap: 0; }
+      .search-field { width: 100%; }
+      .card-title-row .card-title-custom { margin-bottom: 10px; }
     }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <aside class="sidebar" aria-label="Navegación principal">
-      <div class="brand"><span class="brand-mark">A</span><span class="brand-name">AppLocal</span></div>
-      <div class="nav-label">Espacio de trabajo</div>
-      <a class="nav-link active" href="#usuarios"><span class="nav-icon">▦</span><span class="nav-text">Usuarios</span></a>
-      <a class="nav-link" href="#acerca"><span class="nav-icon">ⓘ</span><span class="nav-text">Acerca de esta demo</span></a>
-      <div class="sidebar-note"><strong>Gestión simple</strong>Organiza contactos y accede rápidamente a sus datos.</div>
-    </aside>
+  <header>
+    <nav>
+      <div class="nav-wrapper container">
+        <a href="#inicio" class="brand-logo"><i class="material-icons left">cloud</i>AppLocal</a>
+        <a href="#" data-target="mobile-nav" class="sidenav-trigger" aria-label="Abrir menú"><i class="material-icons">menu</i></a>
+        <ul class="right hide-on-med-and-down">
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#registro">Registro</a></li>
+          <li><a href="#registros">Registros</a></li>
+        </ul>
+      </div>
+    </nav>
+    <ul class="sidenav" id="mobile-nav">
+      <li><a href="#inicio">Inicio</a></li>
+      <li><a href="#registro">Registro</a></li>
+      <li><a href="#registros">Registros</a></li>
+    </ul>
+  </header>
 
-    <main class="main">
-      <div class="topbar"><span class="demo-badge">Vista previa · GitHub Pages</span></div>
-      <section class="welcome">
-        <div>
-          <p class="eyebrow">Tu espacio de trabajo</p>
-          <h1>Gestión de usuarios</h1>
-          <p class="subtitle">Administra tus contactos desde un solo lugar.</p>
-        </div>
-        <button class="button" id="nuevo-usuario" type="button"><span aria-hidden="true">＋</span> Nuevo usuario</button>
-      </section>
+  <main>
+    <section id="inicio" class="hero-section z-depth-1">
+      <div class="container">
+        <span class="preview-label">Vista previa de GitHub Pages</span>
+        <h1>Gestión de Usuarios en Tiempo Real</h1>
+        <p>Guarda, edita y administra tus contactos desde una interfaz sencilla y organizada.</p>
+        <a href="#registro" class="btn-large waves-effect waves-light orange darken-1">
+          <i class="material-icons left">person_add</i>COMENZAR REGISTRO
+        </a>
+      </div>
+    </section>
 
-      <section class="metrics" aria-label="Resumen">
-        <article class="metric">
-          <div><span class="metric-label">Usuarios registrados</span><strong class="metric-value" id="total-usuarios">0</strong></div>
-          <span class="metric-icon" aria-hidden="true">♙</span>
-        </article>
-        <article class="metric">
-          <div><span class="metric-label">Correos disponibles</span><strong class="metric-value" id="total-correos">0</strong></div>
-          <span class="metric-icon" aria-hidden="true">✉</span>
-        </article>
-        <article class="metric">
-          <div><span class="metric-label">Datos guardados</span><strong class="metric-value">En este navegador</strong></div>
-          <span class="metric-icon" aria-hidden="true">⌂</span>
-        </article>
-      </section>
+    <div class="container">
+      <div class="demo-note">
+        <i class="material-icons" aria-hidden="true">info_outline</i>
+        <div><strong>Vista previa:</strong> los usuarios se guardan en este navegador. El botón de correo abre tu aplicación de correo; el envío desde el servidor requiere alojar la aplicación PHP. <a href="https://github.com/Ovejilla93/applocal#preparación">Ver configuración del backend</a>.</div>
+      </div>
 
-      <section class="panel" id="usuarios">
-        <div class="panel-head">
-          <div><h2>Directorio</h2><p>Consulta, edita o redacta un correo para tus contactos.</p></div>
-          <label class="search"><span aria-hidden="true">⌕</span><input id="buscar" type="search" placeholder="Buscar usuario..." aria-label="Buscar usuario"></label>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Usuario</th><th>Correo electrónico</th><th>Teléfono</th><th style="text-align:right">Acciones</th></tr></thead>
-            <tbody id="filas-usuarios"></tbody>
-          </table>
-          <div class="empty" id="estado-vacio" hidden><span aria-hidden="true">♙</span>No hay usuarios todavía. Agrega el primero para comenzar.</div>
-        </div>
-      </section>
+      <div class="row">
+        <section class="col s12 m5" id="registro">
+          <div class="card">
+            <div class="card-content">
+              <div class="card-title-custom">
+                <i class="material-icons">assignment</i>
+                <span>Nuevo Registro</span>
+              </div>
+              <form id="formulario-nuevo" autocomplete="off">
+                <div class="row" style="margin-bottom: 0;">
+                  <div class="input-field col s12">
+                    <i class="material-icons prefix">account_circle</i>
+                    <input id="nombre" name="nombre" type="text" maxlength="100" required>
+                    <label for="nombre">Nombre completo</label>
+                  </div>
+                  <div class="input-field col s12">
+                    <i class="material-icons prefix">email</i>
+                    <input id="email" name="email" type="email" maxlength="100" required>
+                    <label for="email">Correo Electrónico</label>
+                  </div>
+                  <div class="input-field col s12">
+                    <i class="material-icons prefix">phone</i>
+                    <input id="telefono" name="telefono" type="tel" maxlength="20" required>
+                    <label for="telefono">Teléfono</label>
+                  </div>
+                  <div class="col s12" style="margin-top: 10px;">
+                    <button type="submit" class="btn waves-effect waves-light teal" style="width: 100%;">
+                      <i class="material-icons left">save</i>Guardar Registro
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
 
-      <div class="page-foot"><span>AppLocal · Gestión de contactos</span><span>Datos de demostración almacenados solo en este navegador</span></div>
+        <section class="col s12 m7" id="registros">
+          <div class="card">
+            <div class="card-content">
+              <div class="card-title-row">
+                <div class="card-title-custom">
+                  <i class="material-icons">format_list_bulleted</i>
+                  <span>Usuarios Registrados</span>
+                </div>
+                <input id="buscar" class="search-field" type="search" placeholder="Buscar usuario..." aria-label="Buscar usuario">
+              </div>
+              <table class="highlight responsive-table" id="tabla-usuarios">
+                <thead>
+                  <tr><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Acciones</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
 
-      <aside class="demo-callout" id="acerca">
-        <span aria-hidden="true">ⓘ</span>
-        <div><strong>Esta es una vista previa, no el backend PHP.</strong> GitHub Pages solo publica sitios estáticos: aquí los contactos se guardan en este navegador y el botón de correo abre tu aplicación de correo. Para usar MySQL y enviar correos directamente desde AppLocal, hay que desplegar la aplicación PHP en un hosting PHP. <a href="https://github.com/Ovejilla93/applocal#preparación">Ver instrucciones de instalación</a>.</div>
-      </aside>
-    </main>
-  </div>
+    <div id="modal-editar-usuario" class="modal">
+      <div class="modal-content">
+        <h4>Editar usuario</h4>
+        <form id="formulario-editar" autocomplete="off">
+          <input id="editar-id" type="hidden">
+          <div class="input-field">
+            <input id="editar-nombre" type="text" maxlength="100" required>
+            <label for="editar-nombre">Nombre completo</label>
+          </div>
+          <div class="input-field">
+            <input id="editar-email" type="email" maxlength="100" required>
+            <label for="editar-email">Correo electrónico</label>
+          </div>
+          <div class="input-field">
+            <input id="editar-telefono" type="tel" maxlength="20" required>
+            <label for="editar-telefono">Teléfono</label>
+          </div>
+          <button type="submit" class="btn teal waves-effect waves-light">
+            <i class="material-icons left">save</i>Guardar cambios
+          </button>
+          <button type="button" class="modal-close btn-flat">Cancelar</button>
+        </form>
+      </div>
+    </div>
+  </main>
 
-  <dialog id="dialogo-usuario" aria-labelledby="titulo-dialogo">
-    <div class="dialog-head"><h2 id="titulo-dialogo">Nuevo usuario</h2><button class="close" id="cerrar-dialogo" type="button" aria-label="Cerrar">×</button></div>
-    <form class="form" id="formulario-usuario">
-      <input id="usuario-id" type="hidden">
-      <div class="field"><label for="nombre">Nombre completo</label><input id="nombre" name="nombre" maxlength="100" autocomplete="name" required></div>
-      <div class="field"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" maxlength="100" autocomplete="email" required></div>
-      <div class="field"><label for="telefono">Teléfono</label><input id="telefono" name="telefono" type="tel" maxlength="20" autocomplete="tel" required></div>
-      <div class="form-actions"><button class="button secondary" id="cancelar-dialogo" type="button">Cancelar</button><button class="button" type="submit">Guardar usuario</button></div>
-    </form>
-  </dialog>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="page-footer">
+    <div class="container">
+      <div class="footer-copyright" style="background: transparent;">
+        <div>AppLocal · Gestión de usuarios <span class="right">Vista previa · Datos locales del navegador</span></div>
+      </div>
+    </div>
+  </footer>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
   <script>
-    (() => {
+    document.addEventListener('DOMContentLoaded', () => {
       const storageKey = 'applocal-preview-users';
-      const dialog = document.querySelector('#dialogo-usuario');
-      const form = document.querySelector('#formulario-usuario');
-      const rows = document.querySelector('#filas-usuarios');
-      const emptyState = document.querySelector('#estado-vacio');
+      const tbody = document.querySelector('#tabla-usuarios tbody');
       const search = document.querySelector('#buscar');
-      const toast = document.querySelector('#toast');
-      let users = loadUsers();
-      let toastTimer;
+      const newForm = document.querySelector('#formulario-nuevo');
+      const editForm = document.querySelector('#formulario-editar');
+      const editModal = M.Modal.init(document.querySelector('#modal-editar-usuario'));
+      M.Sidenav.init(document.querySelectorAll('.sidenav'));
 
-      function loadUsers() {
-        try {
-          const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
-          return Array.isArray(stored) ? stored.filter((user) =>
+      let users = [];
+      try {
+        const storedUsers = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        if (Array.isArray(storedUsers)) {
+          users = storedUsers.filter((user) =>
             user && typeof user.id === 'string' &&
             typeof user.nombre === 'string' &&
             typeof user.email === 'string' &&
             typeof user.telefono === 'string'
-          ) : [];
-        } catch (error) {
-          showToast('No se pudieron leer los datos guardados en este navegador.');
-          return [];
+          );
         }
+      } catch (error) {
+        M.toast({ html: 'No se pudieron leer los datos guardados en este navegador.', classes: 'red darken-1' });
       }
 
-      function saveUsers() {
+      const saveUsers = () => {
         try {
           localStorage.setItem(storageKey, JSON.stringify(users));
           return true;
         } catch (error) {
-          showToast('No se pudieron guardar los cambios en este navegador.');
+          M.toast({ html: 'No se pudieron guardar los cambios en este navegador.', classes: 'red darken-1' });
           return false;
         }
-      }
+      };
 
-      function initials(name) {
-        return name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('');
-      }
-
-      function makeCell(text) {
+      const addCell = (row, value) => {
         const cell = document.createElement('td');
-        cell.textContent = text;
+        cell.textContent = value;
+        row.append(cell);
         return cell;
-      }
+      };
 
-      function render() {
+      const makeButton = (icon, title, className, handler) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = className;
+        button.title = title;
+        button.setAttribute('aria-label', title);
+        const iconElement = document.createElement('i');
+        iconElement.className = 'material-icons';
+        iconElement.textContent = icon;
+        button.append(iconElement);
+        button.addEventListener('click', handler);
+        return button;
+      };
+
+      const render = () => {
         const query = search.value.trim().toLocaleLowerCase();
-        const filtered = users.filter((user) =>
+        const visibleUsers = users.filter((user) =>
           [user.nombre, user.email, user.telefono].some((value) => value.toLocaleLowerCase().includes(query))
         );
-        rows.replaceChildren();
-        document.querySelector('#total-usuarios').textContent = String(users.length);
-        document.querySelector('#total-correos').textContent = String(users.filter((user) => user.email).length);
-        emptyState.hidden = filtered.length > 0;
+        tbody.replaceChildren();
 
-        filtered.forEach((user) => {
+        if (visibleUsers.length === 0) {
           const row = document.createElement('tr');
-          const personCell = document.createElement('td');
-          const person = document.createElement('div');
-          const avatar = document.createElement('span');
-          const name = document.createElement('span');
-          person.className = 'person';
-          avatar.className = 'avatar';
-          avatar.textContent = initials(user.nombre);
-          name.textContent = user.nombre;
-          person.append(avatar, name);
-          personCell.append(person);
-          row.append(personCell, makeCell(user.email), makeCell(user.telefono));
-
-          const actionsCell = document.createElement('td');
-          const actions = document.createElement('div');
-          actions.className = 'actions';
-          const mail = document.createElement('a');
-          mail.className = 'action';
-          const subject = encodeURIComponent('Mensaje de AppLocal');
-          const body = encodeURIComponent(
-            `Hola ${user.nombre},\n\nTe contacto desde AppLocal.\n\nTeléfono registrado: ${user.telefono}`
-          );
-          mail.href = `mailto:${user.email}?subject=${subject}&body=${body}`;
-          mail.title = 'Redactar correo';
-          mail.setAttribute('aria-label', `Redactar correo para ${user.nombre}`);
-          mail.textContent = '✉';
-          const edit = document.createElement('button');
-          edit.className = 'action';
-          edit.type = 'button';
-          edit.title = 'Editar usuario';
-          edit.setAttribute('aria-label', `Editar ${user.nombre}`);
-          edit.textContent = '✎';
-          edit.addEventListener('click', () => openDialog(user));
-          const remove = document.createElement('button');
-          remove.className = 'action delete';
-          remove.type = 'button';
-          remove.title = 'Eliminar usuario';
-          remove.setAttribute('aria-label', `Eliminar ${user.nombre}`);
-          remove.textContent = '×';
-          remove.addEventListener('click', () => deleteUser(user));
-          actions.append(mail, edit, remove);
-          actionsCell.append(actions);
-          row.append(actionsCell);
-          rows.append(row);
-        });
-      }
-
-      function openDialog(user) {
-        form.reset();
-        document.querySelector('#usuario-id').value = user?.id || '';
-        document.querySelector('#titulo-dialogo').textContent = user ? 'Editar usuario' : 'Nuevo usuario';
-        document.querySelector('#nombre').value = user?.nombre || '';
-        document.querySelector('#email').value = user?.email || '';
-        document.querySelector('#telefono').value = user?.telefono || '';
-        dialog.showModal();
-        document.querySelector('#nombre').focus();
-      }
-
-      function showToast(message) {
-        toast.textContent = message;
-        toast.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
-      }
-
-      function deleteUser(user) {
-        if (!window.confirm(`¿Eliminar a ${user.nombre} de esta demo?`)) return;
-        const previous = users;
-        users = users.filter((entry) => entry.id !== user.id);
-        if (!saveUsers()) {
-          users = previous;
+          row.className = 'empty-row';
+          const cell = document.createElement('td');
+          cell.colSpan = 4;
+          cell.className = 'center-align grey-text';
+          cell.textContent = users.length ? 'No se encontraron usuarios.' : 'No hay usuarios registrados aún.';
+          row.append(cell);
+          tbody.append(row);
           return;
         }
-        render();
-        showToast('Usuario eliminado.');
-      }
 
-      document.querySelector('#nuevo-usuario').addEventListener('click', () => openDialog());
-      document.querySelector('#cerrar-dialogo').addEventListener('click', () => dialog.close());
-      document.querySelector('#cancelar-dialogo').addEventListener('click', () => dialog.close());
-      search.addEventListener('input', render);
-      form.addEventListener('submit', (event) => {
+        visibleUsers.forEach((user) => {
+          const row = document.createElement('tr');
+          addCell(row, user.nombre);
+          addCell(row, user.email);
+          addCell(row, user.telefono);
+          const actions = document.createElement('td');
+          actions.className = 'acciones-cell';
+          const mail = document.createElement('a');
+          mail.className = 'btn-small blue waves-effect waves-light';
+          mail.title = 'Redactar correo';
+          mail.setAttribute('aria-label', `Redactar correo para ${user.nombre}`);
+          mail.href = `mailto:${user.email}?subject=${encodeURIComponent('Mensaje de AppLocal')}&body=${encodeURIComponent(`Hola ${user.nombre},\n\nTe contacto desde AppLocal.\n\nTeléfono registrado: ${user.telefono}`)}`;
+          const mailIcon = document.createElement('i');
+          mailIcon.className = 'material-icons';
+          mailIcon.textContent = 'email';
+          mail.append(mailIcon);
+          actions.append(mail);
+          actions.append(makeButton('edit', 'Editar usuario', 'btn-small amber darken-2 waves-effect waves-light', () => {
+            document.querySelector('#editar-id').value = user.id;
+            document.querySelector('#editar-nombre').value = user.nombre;
+            document.querySelector('#editar-email').value = user.email;
+            document.querySelector('#editar-telefono').value = user.telefono;
+            M.updateTextFields();
+            editModal.open();
+          }));
+          actions.append(makeButton('delete', `Eliminar a ${user.nombre}`, 'btn-small red waves-effect waves-light', () => {
+            if (!window.confirm(`¿Seguro que deseas eliminar a "${user.nombre}"?`)) return;
+            const previousUsers = users;
+            users = users.filter((entry) => entry.id !== user.id);
+            if (saveUsers()) {
+              render();
+              M.toast({ html: 'Usuario eliminado correctamente.', classes: 'green darken-1' });
+            } else {
+              users = previousUsers;
+            }
+          }));
+          row.append(actions);
+          tbody.append(row);
+        });
+      };
+
+      newForm.addEventListener('submit', (event) => {
         event.preventDefault();
-        const id = document.querySelector('#usuario-id').value;
-        const nextUser = {
-          id: id || (window.crypto?.randomUUID ? window.crypto.randomUUID() : String(Date.now())),
+        const user = {
+          id: window.crypto?.randomUUID ? window.crypto.randomUUID() : String(Date.now()),
           nombre: document.querySelector('#nombre').value.trim(),
           email: document.querySelector('#email').value.trim(),
           telefono: document.querySelector('#telefono').value.trim()
         };
-        if (!nextUser.nombre || !nextUser.email || !nextUser.telefono) return;
-
-        const previous = users;
-        users = id
-          ? users.map((user) => user.id === id ? nextUser : user)
-          : [nextUser, ...users];
-        if (!saveUsers()) {
-          users = previous;
-          return;
+        users.unshift(user);
+        if (saveUsers()) {
+          newForm.reset();
+          M.updateTextFields();
+          render();
+          M.toast({ html: 'Usuario registrado correctamente.', classes: 'green darken-1' });
+        } else {
+          users.shift();
         }
-        dialog.close();
-        render();
-        showToast(id ? 'Cambios guardados.' : 'Usuario agregado.');
       });
 
+      editForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const id = document.querySelector('#editar-id').value;
+        const user = {
+          id,
+          nombre: document.querySelector('#editar-nombre').value.trim(),
+          email: document.querySelector('#editar-email').value.trim(),
+          telefono: document.querySelector('#editar-telefono').value.trim()
+        };
+        const previousUsers = users;
+        users = users.map((entry) => entry.id === id ? user : entry);
+        if (saveUsers()) {
+          editModal.close();
+          render();
+          M.toast({ html: 'Usuario actualizado correctamente.', classes: 'green darken-1' });
+        } else {
+          users = previousUsers;
+        }
+      });
+
+      search.addEventListener('input', render);
+      document.querySelectorAll('.sidenav a').forEach((link) => {
+        link.addEventListener('click', () => M.Sidenav.getInstance(document.querySelector('.sidenav')).close());
+      });
       render();
-    })();
+    });
   </script>
 </body>
 </html>
