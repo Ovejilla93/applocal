@@ -323,7 +323,11 @@
           actions.className = 'actions';
           const mail = document.createElement('a');
           mail.className = 'action';
-          mail.href = `mailto:${encodeURIComponent(user.email)}?subject=${encodeURIComponent('Mensaje de AppLocal')}`;
+          const subject = encodeURIComponent('Mensaje de AppLocal');
+          const body = encodeURIComponent(
+            `Hola ${user.nombre},\n\nTe contacto desde AppLocal.\n\nTeléfono registrado: ${user.telefono}`
+          );
+          mail.href = `mailto:${user.email}?subject=${subject}&body=${body}`;
           mail.title = 'Redactar correo';
           mail.setAttribute('aria-label', `Redactar correo para ${user.nombre}`);
           mail.textContent = '✉';
